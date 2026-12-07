@@ -1,0 +1,6 @@
+{
+  "name": "Buku Saku JS & TS",
+  "description": "Dokumentasi interaktif dan kumpulan contoh kode praktis belajar JavaScript dan TypeScript.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
