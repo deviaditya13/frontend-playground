@@ -24,17 +24,16 @@ function tokenizeStyleLine(line: string): StyleToken[] {
   const tokens: StyleToken[] = [];
   let i = 0;
   const trimmed = line.trim();
-  const hasColon = trimmed.includes(':') && !trimmed.startsWith('@') && !trimmed.startsWith('.');
+  const hasColon =
+    trimmed.includes(':') && !trimmed.startsWith('@') && !trimmed.startsWith('.');
   const colonIdx = line.indexOf(':');
 
   while (i < line.length) {
-    // Single-line SCSS comment
     if (line[i] === '/' && line[i + 1] === '/') {
       tokens.push({ type: 'comment', value: line.slice(i) });
       break;
     }
 
-    // Inline CSS block comment /* ... */
     if (line[i] === '/' && line[i + 1] === '*') {
       const end = line.indexOf('*/', i + 2);
       const sliceEnd = end === -1 ? line.length : end + 2;
@@ -43,7 +42,6 @@ function tokenizeStyleLine(line: string): StyleToken[] {
       continue;
     }
 
-    // String literals
     if (line[i] === "'" || line[i] === '"') {
       const quote = line[i];
       let j = i + 1;
@@ -63,7 +61,6 @@ function tokenizeStyleLine(line: string): StyleToken[] {
       continue;
     }
 
-    // @rules (@mixin, @include, @media, @use, @each, @keyframes, etc.)
     if (line[i] === '@') {
       let j = i + 1;
       while (j < line.length && /[a-zA-Z0-9_-]/.test(line[j])) j++;
@@ -72,7 +69,6 @@ function tokenizeStyleLine(line: string): StyleToken[] {
       continue;
     }
 
-    // SCSS $variables or CSS --custom-properties
     if (
       line[i] === '$' ||
       (line[i] === '-' && line[i + 1] === '-' && /[a-zA-Z]/.test(line[i + 2] ?? ''))
@@ -84,7 +80,6 @@ function tokenizeStyleLine(line: string): StyleToken[] {
       continue;
     }
 
-    // Hex colors (#2563eb)
     if (line[i] === '#' && /[0-9a-fA-F]/.test(line[i + 1] ?? '')) {
       let j = i + 1;
       while (j < line.length && /[0-9a-fA-F]/.test(line[j])) j++;
@@ -93,7 +88,6 @@ function tokenizeStyleLine(line: string): StyleToken[] {
       continue;
     }
 
-    // Selectors (.class, %placeholder, &:hover)
     if (
       (line[i] === '.' || line[i] === '%' || line[i] === '&') &&
       (i === 0 || /\s|,|\(|>/.test(line[i - 1]))
@@ -105,7 +99,6 @@ function tokenizeStyleLine(line: string): StyleToken[] {
       continue;
     }
 
-    // Numbers with optional units (16px, 1.5rem, 100%, 160ms)
     if (/\d/.test(line[i]) && (i === 0 || !/[a-zA-Z_-]/.test(line[i - 1]))) {
       let j = i;
       while (j < line.length && /[\d.]/.test(line[j])) j++;
@@ -115,7 +108,6 @@ function tokenizeStyleLine(line: string): StyleToken[] {
       continue;
     }
 
-    // Property name before colon
     if (hasColon && i < colonIdx && /[a-zA-Z-]/.test(line[i])) {
       let j = i;
       while (j < colonIdx && /[a-zA-Z0-9_-]/.test(line[j])) j++;

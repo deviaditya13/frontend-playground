@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
-import { HomePage, AppView } from './components/HomePage';
-import { JsTsWorkspace } from './components/JsTsWorkspace';
-import { CssScssWorkspace } from './components/CssScssWorkspace';
+import { HomePage, AppView } from './pages/HomePage';
+import { JsTsPage } from './pages/JsTsPage';
+import { CssScssPage } from './pages/CssScssPage';
 
 const STORAGE_THEME_KEY = 'js_ts_cheatsheet_theme_v1';
 
@@ -60,7 +60,7 @@ export default function App() {
 
   if (currentView === 'js-ts') {
     return (
-      <JsTsWorkspace
+      <JsTsPage
         isDark={isDark}
         onToggleTheme={() => setIsDark((prev) => !prev)}
         onGoHome={() => navigateTo('home')}
@@ -70,7 +70,7 @@ export default function App() {
 
   if (currentView === 'css-scss') {
     return (
-      <CssScssWorkspace
+      <CssScssPage
         isDark={isDark}
         onToggleTheme={() => setIsDark((prev) => !prev)}
         onGoHome={() => navigateTo('home')}

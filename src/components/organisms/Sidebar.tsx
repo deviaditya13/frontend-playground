@@ -1,13 +1,8 @@
-import React, { useRef, useEffect } from 'react';
-import {
-  Search,
-  X,
-  Bookmark,
-  BookOpen,
-  Sun,
-  Moon,
-} from 'lucide-react';
-import { CheatsheetModule } from '../types/cheatsheet';
+import React from 'react';
+import { X, Bookmark, BookOpen } from 'lucide-react';
+import { CheatsheetModule } from '../../types/cheatsheet';
+import { ThemeToggleButton } from '../atoms/ThemeToggleButton';
+import { SearchInput } from '../molecules/SearchInput';
 
 interface SidebarProps {
   modules: CheatsheetModule[];
@@ -40,23 +35,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
   isOpenMobile,
   onCloseMobile,
 }) => {
-  const searchInputRef = useRef<HTMLInputElement>(null);
-
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (
-        e.key === '/' &&
-        document.activeElement?.tagName !== 'INPUT' &&
-        document.activeElement?.tagName !== 'TEXTAREA'
-      ) {
-        e.preventDefault();
-        searchInputRef.current?.focus();
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, []);
-
   const normalizedQuery = searchQuery.trim().toLowerCase();
 
   const filteredModules = modules
@@ -124,40 +102,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
       {/* Search & Filter Controls */}
       <div className="px-4 pt-4 pb-3 space-y-3 border-b border-slate-200 dark:border-slate-800">
-        <div className="relative">
-          <Search
-            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
-            aria-hidden="true"
-          />
-          <input
-            ref={searchInputRef}
-            type="text"
-            value={searchQuery}
-            onChange={(e) => onSearchChange(e.target.value)}
-            placeholder="Cari topik atau sintaks..."
-            aria-label="Cari topik atau sintaks"
-            className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 py-2 pl-9 pr-8 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:border-blue-600 focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600/20 transition-colors"
-          />
-          {searchQuery ? (
-            <button
-              type="button"
-              onClick={() => onSearchChange('')}
-              aria-label="Hapus pencarian"
-              className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
-            >
-              <X className="h-3.5 w-3.5" />
-            </button>
-          ) : (
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] font-mono text-slate-400"
-            >
-              /
-            </span>
-          )}
-        </div>
+        <SearchInput
+          value={searchQuery}
+          onChange={onSearchChange}
+          placeholder="Cari topik atau sintaks..."
+          ariaLabel="Cari topik atau sintaks"
+          accent="blue"
+        />
 
-        {/* Filter Segmented Control */}
         <div
           role="tablist"
           aria-label="Filter modul"
@@ -282,36 +234,17 @@ export const Sidebar: React.FC<SidebarProps> = ({
       {/* Bottom Theme Utility */}
       <div className="flex items-center justify-between px-4 py-3 border-t border-slate-200 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400">
         <span>10 Modul · 40 Contoh</span>
-        <button
-          type="button"
-          onClick={onToggleTheme}
-          aria-label={isDark ? 'Aktifkan mode terang' : 'Aktifkan mode gelap'}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-700 px-2.5 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
-        >
-          {isDark ? (
-            <>
-              <Sun className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Terang</span>
-            </>
-          ) : (
-            <>
-              <Moon className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Gelap</span>
-            </>
-          )}
-        </button>
+        <ThemeToggleButton isDark={isDark} onToggle={onToggleTheme} />
       </div>
     </div>
   );
 
   return (
     <>
-      {/* Desktop Static Sidebar */}
       <aside className="hidden lg:block w-72 shrink-0 sticky top-0 h-screen">
         {sidebarContent}
       </aside>
 
-      {/* Mobile Drawer Overlay */}
       {isOpenMobile && (
         <div className="fixed inset-0 z-50 lg:hidden flex">
           <div

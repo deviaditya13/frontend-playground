@@ -91,13 +91,11 @@ function tokenizeLine(line: string): Token[] {
   let i = 0;
 
   while (i < line.length) {
-    // Line comment
     if (line[i] === '/' && line[i + 1] === '/') {
       tokens.push({ type: 'comment', value: line.slice(i) });
       break;
     }
 
-    // String literals ('...', "...", `...`)
     if (line[i] === "'" || line[i] === '"' || line[i] === '`') {
       const quote = line[i];
       let j = i + 1;
@@ -117,7 +115,6 @@ function tokenizeLine(line: string): Token[] {
       continue;
     }
 
-    // Numbers
     if (/\d/.test(line[i]) && (i === 0 || !/[a-zA-Z0-9_$]/.test(line[i - 1]))) {
       let j = i;
       while (j < line.length && /[\d._]/.test(line[j])) {
@@ -128,7 +125,6 @@ function tokenizeLine(line: string): Token[] {
       continue;
     }
 
-    // Identifiers & keywords
     if (/[a-zA-Z_$]/.test(line[i])) {
       let j = i;
       while (j < line.length && /[a-zA-Z0-9_$]/.test(line[j])) {
@@ -148,7 +144,6 @@ function tokenizeLine(line: string): Token[] {
       continue;
     }
 
-    // Multi-char operators
     const threeChar = line.slice(i, i + 3);
     const twoChar = line.slice(i, i + 2);
     if (threeChar === '===' || threeChar === '!==' || threeChar === '...') {
